@@ -19,7 +19,10 @@ public class Movie {
     private String title;             // Movie name
     @NotNull(message = "description not could be empty or null")
     private String description;       // Short plot or summary
-    @NotNull(message = "At one language you have mention")
+    @ElementCollection
+    @CollectionTable(name = "movie_languages", joinColumns = @JoinColumn(name = "movie_id"))
+    @Column(name = "language")
+    @NotNull(message = "At least one language must be mentioned")
     private List<String> language;          // e.g., English, Hindi, Tamil
     @NotNull(message = "genre should not be empty")
     private String genre;             // e.g., Action, Comedy
@@ -31,7 +34,7 @@ public class Movie {
     private String cast;              // Lead actors (comma-separated)
     private String posterUrl;         // URL for poster image
     private String certificate;       // U/A, A, PG, etc.
-    @NotNull(message = "ReleaseDate shouldn't be empty or null ")
+   // @NotNull(message = "ReleaseDate shouldn't be empty or null ")
     private LocalDate releaseDate;    // Optional: for upcoming filter
     private String rating;            // rating for this movie
 }
