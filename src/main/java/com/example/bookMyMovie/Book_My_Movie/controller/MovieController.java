@@ -1,5 +1,6 @@
 package com.example.bookMyMovie.Book_My_Movie.controller;
 
+import com.example.bookMyMovie.Book_My_Movie.DTO.MovieServiceResponse;
 import com.example.bookMyMovie.Book_My_Movie.Model.Movie;
 import com.example.bookMyMovie.Book_My_Movie.Service.MovieService;
 import jakarta.validation.Valid;
@@ -24,34 +25,34 @@ public class MovieController {
 
 
     @GetMapping("/name/{movieName}")
-    public ResponseEntity<Movie> fetchTheMovieBasedOnTheName(@PathVariable String movieName,
-                                                             @RequestParam(required = false) String language) {
-        Movie movie = movieService.findTheMovieByName(movieName, language);
+    public ResponseEntity<MovieServiceResponse> fetchTheMovieBasedOnTheName(@PathVariable String movieName,
+                                                                            @RequestParam(required = false) String language) {
+        MovieServiceResponse movie = movieService.findTheMovieByName(movieName, language);
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(movie);
     }
 
     @GetMapping
-    public ResponseEntity<List<Movie>> fetchAllMovie() {
-        List<Movie> movieList = movieService.findAllMovie();
-        log.info("Movie fetching done List of Movies:{}",movieList.size());
+    public ResponseEntity<MovieServiceResponse> fetchAllMovie() {
+        MovieServiceResponse movieList = movieService.findAllMovie();
+        log.info("Movie fetching done List of Movies:{}",movieList.getContent().size());
         return ResponseEntity.status(HttpStatus.OK)
                 .body(movieList);
     }
 
     @GetMapping("/id/{id}")
-    public ResponseEntity<Movie> fetchMovieById(@PathVariable Long id) {
+    public ResponseEntity<MovieServiceResponse> fetchMovieById(@PathVariable Long id) {
         log.info("Get movie call by id :{}", id);
-        Movie movieDetails = movieService.findMovieById(id);
+        MovieServiceResponse movieDetails = movieService.findMovieById(id);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(movieDetails);
     }
 
     @GetMapping("/search/{query}")
-    public ResponseEntity<List<Movie>> fetchMovieBySearch(@PathVariable String query){
+    public ResponseEntity<MovieServiceResponse> fetchMovieBySearch(@PathVariable String query){
         log.info("Get Movie List by Movie name:{}", query);
-        List<Movie> movieList = movieService.findMovieByValue(query);
+        MovieServiceResponse movieList = movieService.findMovieByValue(query);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(movieList);
     }

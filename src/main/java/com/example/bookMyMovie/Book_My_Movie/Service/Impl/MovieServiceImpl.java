@@ -1,10 +1,14 @@
 package com.example.bookMyMovie.Book_My_Movie.Service.Impl;
 
+import com.example.bookMyMovie.Book_My_Movie.DTO.MovieRequestDTO;
+import com.example.bookMyMovie.Book_My_Movie.DTO.MovieServiceResponse;
 import com.example.bookMyMovie.Book_My_Movie.Model.Movie;
 import com.example.bookMyMovie.Book_My_Movie.Repo.MovieRepo;
 import com.example.bookMyMovie.Book_My_Movie.Service.ImageStorageService;
 import com.example.bookMyMovie.Book_My_Movie.Service.MovieService;
 import lombok.extern.slf4j.Slf4j;
+import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -25,6 +29,9 @@ public class MovieServiceImpl implements MovieService {
         this.movieRepo = movieRepo;
         this.imageStorageService =imageStorageService;
     }
+
+    @Autowired
+    private ModelMapper modelMapper;
 
     @Override
     public Movie addTheMovie(Movie movie) {
@@ -66,31 +73,42 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
-    public Movie findTheMovieByName(String name,String language) {
-        return movieRepo.findByTitle(name);
+    public MovieServiceResponse findTheMovieByName(String name, String language) {
+
+        Movie movie = movieRepo.findByTitle(name);
+        MovieRequestDTO movieServiceResponse = modelMapper.map(movie,MovieRequestDTO.class);
+        List<MovieRequestDTO> movieServiceResponseList = List.of(movieServiceResponse);
+        return new MovieServiceResponse(movieServiceResponseList);
     }
 
     @Override
-    public List<Movie> findAllMovie() {
-        return movieRepo.findAll();
+    public MovieServiceResponse findAllMovie() {
+        List<Movie> movieList = movieRepo.findAll();
+        List<MovieRequestDTO>movieRequestDTOList = movieList.stream()
+                .map((movie) ->modelMapper.map(movie,MovieRequestDTO.class))
+                .toList();
+        return new MovieServiceResponse(movieRequestDTOList);
     }
 
     @Override
-    public Movie findMovieById(Long id) {
+    public MovieServiceResponse findMovieById(Long id) {
         log.info("Inside the service class");
         Optional<Movie> movieDetails = movieRepo.findById(id);
         log.info("Movie Details :{}",movieDetails.stream().findFirst());
-        if(!movieDetails.isEmpty()){
-           return movieDetails.get();
-        }
-        else{
-            return null;
-        }
+        return movieDetails
+                .map(movie -> modelMapper.map(movie, MovieRequestDTO.class))
+                .map(dto -> new MovieServiceResponse(List.of(dto)))
+                .orElse(null);
+
     }
 
     @Override
-    public List<Movie> findMovieByValue(String value) {
-        return movieRepo.fetchMoviesBySearch(value);
+    public MovieServiceResponse findMovieByValue(String value) {
+        List<Movie>movies =movieRepo.fetchMoviesBySearch(value);
+        List<MovieRequestDTO> movieServiceResponses = movies.stream()
+                .map((m)->modelMapper.map(m,MovieRequestDTO.class))
+                .toList();
+        return new MovieServiceResponse(movieServiceResponses);
     }
 
     @Override

@@ -16,8 +16,10 @@ public interface MovieRepo extends JpaRepository<Movie,Long> {
     boolean existsByTitle(String title);
 
     @Query("""
-            select m from Movie m 
-            where m.title like CONCAT('%',:title,'%')
+            select DISTINCT m from Movie m 
+            WHERE LOWER(m.title) like LOWER(CONCAT('%',:value,'%'))
+            OR LOWER(m.genre)  like LOWER(CONCAT('%',:value,'%')) 
+            OR LOWER(m.director) like LOWER(CONCAT('%',:value,'%'))
             """)
-    List<Movie> fetchMoviesBySearch(@Param("title") String title);
+    List<Movie> fetchMoviesBySearch(@Param("value") String value);
 }

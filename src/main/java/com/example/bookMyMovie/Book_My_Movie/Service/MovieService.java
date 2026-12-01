@@ -1,5 +1,6 @@
 package com.example.bookMyMovie.Book_My_Movie.Service;
 
+import com.example.bookMyMovie.Book_My_Movie.DTO.MovieServiceResponse;
 import com.example.bookMyMovie.Book_My_Movie.Model.Movie;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -13,13 +14,13 @@ public interface MovieService {
     public Movie addTheMovie(Movie movie);
     public Movie addListMovie(List<Movie> movie);
 
-    public Movie findTheMovieByName(String name,String language);
+    public MovieServiceResponse findTheMovieByName(String name, String language);
 
-    public List<Movie> findAllMovie();
+    public MovieServiceResponse findAllMovie();
 
-    public Movie findMovieById(Long id);
+    public MovieServiceResponse findMovieById(Long id);
 
-    public List<Movie> findMovieByValue(String value);
+    public MovieServiceResponse findMovieByValue(String value);
 
     public Movie addMovie(Movie movie, MultipartFile poster) throws IOException;
 }
