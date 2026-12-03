@@ -10,6 +10,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Data
@@ -41,6 +42,8 @@ public class MovieRequestDTO {
     private String posterUrl;
 
     private String certificate;
+
+    private LocalDate releaseDate;
 
     @NotNull(message = "Rating should not be null")
     @DecimalMin(value = "0.0", message = "Rating cannot be below 0")

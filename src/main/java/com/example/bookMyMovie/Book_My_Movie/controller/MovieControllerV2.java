@@ -1,5 +1,6 @@
 package com.example.bookMyMovie.Book_My_Movie.controller;
 
+import com.example.bookMyMovie.Book_My_Movie.DTO.MovieRequestDTO;
 import com.example.bookMyMovie.Book_My_Movie.Model.Movie;
 import com.example.bookMyMovie.Book_My_Movie.Service.MovieService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,45 +28,44 @@ public class MovieControllerV2 {
     }
 
     @PostMapping("/addMovie")
-    public ResponseEntity<String> AddTheMovie(@Valid @RequestBody Movie movie) {
-        if (movie != null) {
-            System.out.println("Movie :" + movie.toString());
-            Movie movieResponse = movieService.addTheMovie(movie);
+    public ResponseEntity<MovieRequestDTO> addTheMovie(@Valid @RequestBody MovieRequestDTO movieRequestDTO) {
+        if (movieRequestDTO != null) {
+            System.out.println("Movie :" + movieRequestDTO.toString());
+            MovieRequestDTO movieResponse = movieService.addTheMovie(movieRequestDTO);
 
             return ResponseEntity
-                    .status(HttpStatus.OK)
-                    .body("🎬 Movie added successfully ✅");
+                    .status(HttpStatus.CREATED)
+                    .body(movieResponse);
         } else {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
-                    .body("Movie not could be empty🙅‍♂️😒");
+                    .build();
         }
     }
-
-   // @PostMapping
-    public ResponseEntity<String> AddListMovie(@Valid @RequestBody List<Movie> movie) {
-        if (movie != null) {
-            System.out.println("Movie :" + movie.toString());
-            Movie movieResponse = movieService.addListMovie(movie);
+    @PostMapping("/addMultipleMovies")
+    public ResponseEntity<List<MovieRequestDTO>> AddListMovie(@Valid @RequestBody List<@Valid MovieRequestDTO> movieRequestDTOList) {
+        if (movieRequestDTOList != null) {
+            System.out.println("Movie :" + movieRequestDTOList.toString());
+           List<MovieRequestDTO> movieResponse = movieService.addListMovie(movieRequestDTOList);
 
             return ResponseEntity
                     .status(HttpStatus.OK)
-                    .body("🎬 Movie added successfully ✅");
+                    .body(movieResponse);
         } else {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
-                    .body("Movie not could be empty🙅‍♂️😒");
+                    .build();
         }
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Movie> addMovie(
+    public ResponseEntity<MovieRequestDTO> addMovie(
             @RequestPart("movie") String movieJson,
             @RequestPart(value = "poster", required = false) MultipartFile poster
     ) throws IOException {
         ObjectMapper objectMapper = new ObjectMapper();
-        Movie movie = objectMapper.readValue(movieJson, Movie.class);
-        Movie savedMovie = movieService.addMovie(movie, poster);
+        MovieRequestDTO movie = objectMapper.readValue(movieJson, MovieRequestDTO.class);
+        MovieRequestDTO savedMovie = movieService.addMovie(movie, poster);
         return ResponseEntity.ok(savedMovie);
     }
 

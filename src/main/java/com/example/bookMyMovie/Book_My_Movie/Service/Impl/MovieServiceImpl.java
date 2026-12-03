@@ -6,6 +6,7 @@ import com.example.bookMyMovie.Book_My_Movie.Model.Movie;
 import com.example.bookMyMovie.Book_My_Movie.Repo.MovieRepo;
 import com.example.bookMyMovie.Book_My_Movie.Service.ImageStorageService;
 import com.example.bookMyMovie.Book_My_Movie.Service.MovieService;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,42 +35,36 @@ public class MovieServiceImpl implements MovieService {
     private ModelMapper modelMapper;
 
     @Override
-    public Movie addTheMovie(Movie movie) {
+    public MovieRequestDTO addTheMovie(@Valid MovieRequestDTO movieRequestDTO) {
+
             Movie movieDetails =new Movie();
-            movieDetails.setTitle(movie.getTitle());
-            movieDetails.setDescription(movie.getDescription());
-            movieDetails.setLanguage(movie.getLanguage());
-            movieDetails.setGenre(movie.getGenre());
-            movieDetails.setDuration(movie.getDuration());
-            movieDetails.setDirector(movie.getDirector());
-            movieDetails.setCast(movie.getCast());
-            movieDetails.setPosterUrl(movie.getPosterUrl());
-            movieDetails.setCertificate(movie.getCertificate());
-            movieDetails.setReleaseDate(movie.getReleaseDate());
-            movieDetails.setRating(movie.getRating());
+            movieDetails.setTitle(movieRequestDTO.getTitle());
+            movieDetails.setDescription(movieRequestDTO.getDescription());
+            movieDetails.setLanguage(movieRequestDTO.getLanguage());
+            movieDetails.setGenre(movieRequestDTO.getGenre());
+            movieDetails.setDuration(movieRequestDTO.getDuration());
+            movieDetails.setDirector(movieRequestDTO.getDirector());
+            movieDetails.setCast(movieRequestDTO.getCast());
+            movieDetails.setPosterUrl(movieRequestDTO.getPosterUrl());
+            movieDetails.setCertificate(movieRequestDTO.getCertificate());
+            movieDetails.setReleaseDate(movieRequestDTO.getReleaseDate());
+            movieDetails.setRating(movieRequestDTO.getRating());
             movieRepo.save(movieDetails);
-            return movieDetails;
+        return modelMapper.map(movieDetails,MovieRequestDTO.class);
     }
 
     @Override
-    public Movie addListMovie(List<Movie> movieList) {
-        for(Movie movie:movieList){
-            Movie movieDetails =new Movie();
-            movieDetails.setTitle(movie.getTitle());
-           // movieDetails.setTheaterId(movie.getTheaterId());
-            movieDetails.setDescription(movie.getDescription());
-            movieDetails.setLanguage(movie.getLanguage());
-            movieDetails.setGenre(movie.getGenre());
-            movieDetails.setDuration(movie.getDuration());
-            movieDetails.setDirector(movie.getDirector());
-            movieDetails.setCast(movie.getCast());
-            movieDetails.setPosterUrl(movie.getPosterUrl());
-            movieDetails.setCertificate(movie.getCertificate());
-            movieDetails.setReleaseDate(movie.getReleaseDate());
-            movieDetails.setRating(movie.getRating());
-            movieRepo.save(movieDetails);
-        }
-        return null;
+    public List<MovieRequestDTO> addListMovie(List<MovieRequestDTO> movieRequestDTOList) {
+        List<Movie> movieList = movieRequestDTOList.stream()
+                  .map(m->modelMapper.map(m,Movie.class))
+                .toList();
+
+            List<Movie>savedMovies = movieRepo.saveAll(movieList);
+
+
+        return savedMovies.stream()
+                .map(m->modelMapper.map(m,MovieRequestDTO.class))
+                .toList();
     }
 
     @Override
@@ -112,8 +107,9 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
-    public Movie addMovie(Movie movie, MultipartFile poster)throws IOException {
+    public MovieRequestDTO addMovie(MovieRequestDTO movieRequestDTO, MultipartFile poster)throws IOException {
 
+        Movie movie = modelMapper.map(movieRequestDTO,Movie.class);
         if (movieRepo.existsByTitle(movie.getTitle())) {
             throw new IllegalStateException("Movie already exists");
         }
@@ -123,6 +119,7 @@ public class MovieServiceImpl implements MovieService {
             movie.setPosterUrl(posterUrl);
         }
   movie.setReleaseDate(LocalDate.now());
-        return movieRepo.save(movie);
+      Movie savedMovie =  movieRepo.save(movie);
+        return modelMapper.map(savedMovie,MovieRequestDTO.class);
     }
 }
